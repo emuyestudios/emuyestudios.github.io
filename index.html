@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ƐMU YƐ Studios Shop</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="apple-mobile-web-app-title" content="ƐMU YƐ Shop" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -101,6 +108,16 @@
       .x-pay .x-size span { width: 100%; }
       .x-drawer__foot { padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--stroke-secondary); display: grid; gap: 8px; }
       .x-wa { width: 100%; }
+      a.x-primary { text-decoration: none; }
+      .x-sent { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-m); background: var(--fill-tertiary); }
+      .x-sent[hidden] { display: none; }
+      .x-sent__head { margin: 0; font: var(--type-body-strong); }
+      .x-sent__row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .x-sent__row .x-primary { min-height: 52px; }
+      .x-sent__row .btn { min-height: 52px; }
+      .x-sent textarea { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--type-small); }
+      .x-sent textarea[hidden] { display: none; }
+      .x-sent__hint { margin: 0; font: var(--type-small); color: var(--text-secondary); }
       .x-form[hidden], .x-drawer__foot[hidden], .x-empty[hidden], .section[hidden] { display: none; }
     </style>
   </head>
@@ -208,7 +225,7 @@
         </section>
       </main>
       <footer class="foot">
-        <p>ƐMU YƐ STUDIOS · WhatsApp <a class="link" href="https://wa.me/233244879370" target="_blank" rel="noopener">024 487 9370</a> · Accra, Ghana</p>
+        <p>ƐMU YƐ STUDIOS · WhatsApp <a class="link" href="https://api.whatsapp.com/send?phone=233244879370" target="_blank" rel="noopener">024 487 9370</a> · Accra, Ghana</p>
         <nav aria-label="Back to sections" data-auto></nav>
         <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
       </footer>
@@ -262,8 +279,19 @@
       </div>
       <div class="x-drawer__foot" id="cartFoot" hidden>
         <p class="x-error" id="formError" role="alert"></p>
-        <button class="x-primary x-wa" id="orderBtn" type="button">Order on WhatsApp</button>
+        <a class="x-primary x-wa" id="orderBtn" href="https://api.whatsapp.com/send?phone=233244879370" target="_blank" rel="noopener">Order on WhatsApp</a>
         <p class="fineprint">Opens WhatsApp to +233 24 487 9370 with your order typed out. No payment on this page.</p>
+        <div class="x-sent" id="orderSent" hidden>
+          <p class="x-sent__head">If WhatsApp didn't open:</p>
+          <div class="x-sent__row">
+            <a class="x-primary" id="orderAgain" href="https://api.whatsapp.com/send?phone=233244879370" target="_blank" rel="noopener">Open WhatsApp</a>
+            <button class="btn" id="copyOrder" type="button">Copy order</button>
+          </div>
+          <p class="x-ok" id="copyStatus" aria-live="polite"></p>
+          <label class="x-sent__hint" for="orderText" id="orderTextLabel" hidden>Select and copy your order:</label>
+          <textarea id="orderText" readonly hidden></textarea>
+          <p class="x-sent__hint">Then paste it in WhatsApp to 024 487 9370</p>
+        </div>
       </div>
     </dialog>
 
@@ -476,21 +504,71 @@
         document.getElementById(id).addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
       });
 
-      document.getElementById("orderBtn").addEventListener("click", function () {
+      /* The order button is a real link: the click handler validates, then sets its href so the
+         browser follows the tap itself (target _blank). The shop page never navigates to WhatsApp. */
+      /* Hidden counter: only on the live site, fire-and-forget, never throws. */
+      function emuyeHit(name) {
+        try {
+          if (location.hostname !== "emuyestudios.github.io" || !window.fetch) return;
+          fetch("https://abacus.jasoncameron.dev/hit/emuyestudios/" + name, { method: "GET", keepalive: true }).catch(function () {});
+        } catch (x) {}
+      }
+      try {
+        emuyeHit("views");
+        if (location.hostname === "emuyestudios.github.io") {
+          var emuyeSeen = null;
+          try { emuyeSeen = localStorage.getItem("emuye_visited"); } catch (x) { emuyeSeen = "skip"; }
+          if (!emuyeSeen) {
+            emuyeHit("visitors");
+            try { localStorage.setItem("emuye_visited", "1"); } catch (x) {}
+          }
+        }
+      } catch (x) {}
+
+      var lastOrderText = "";
+      document.getElementById("orderAgain").addEventListener("click", function () {
+        if (lastOrderText) setTimeout(function () { emuyeHit("whatsapp-orders"); }, 0);
+      });
+      document.getElementById("orderBtn").addEventListener("click", function (e) {
         var err = document.getElementById("formError");
-        if (!cart.length) { err.textContent = "Your cart is empty."; return; }
+        if (!cart.length) { e.preventDefault(); err.textContent = "Your cart is empty."; return; }
         var f = { name: "fName", phone: "fPhone", loc: "fLoc" }, d = {}, missing = [];
         Object.keys(f).forEach(function (k) {
           var input = document.getElementById(f[k]); d[k] = input.value.trim();
           if (!d[k]) { input.setAttribute("aria-invalid", "true"); missing.push(input); }
         });
-        if (missing.length) { err.textContent = "Please fill in your name, phone and delivery location."; missing[0].focus(); return; }
+        if (missing.length) { e.preventDefault(); err.textContent = "Please fill in your name, phone and delivery location."; missing[0].focus(); return; }
         err.textContent = "";
         d.pay = document.querySelector('input[name="pay"]:checked').value;
         d.note = document.getElementById("fNote").value.trim();
-        var url = "https://wa.me/" + SHOP_NUMBER + "?text=" + encodeURIComponent(buildMessage(d));
-        var w = window.open(url, "_blank");
-        if (w) { try { w.opener = null; } catch (e) {} } else { window.location.href = url; }
+        lastOrderText = buildMessage(d);
+        var url = "https://api.whatsapp.com/send?phone=" + SHOP_NUMBER + "&text=" + encodeURIComponent(lastOrderText);
+        this.href = url;
+        document.getElementById("orderAgain").href = url;
+        document.getElementById("orderText").value = lastOrderText;
+        document.getElementById("copyStatus").textContent = "";
+        document.getElementById("orderSent").hidden = false;
+        setTimeout(function () { emuyeHit("whatsapp-orders"); }, 0);
+      });
+
+      function showOrderText(msg) {
+        var ta = document.getElementById("orderText");
+        document.getElementById("orderTextLabel").hidden = false;
+        ta.hidden = false; ta.value = lastOrderText;
+        ta.focus(); ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (x) {}
+        document.getElementById("copyStatus").textContent = msg;
+      }
+      document.getElementById("copyOrder").addEventListener("click", function () {
+        if (!lastOrderText) return;
+        var status = document.getElementById("copyStatus");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastOrderText).then(function () {
+            status.textContent = "Order copied.";
+          }, function () { showOrderText("Couldn't copy automatically. Select the text below and copy it."); });
+        } else {
+          showOrderText("Couldn't copy automatically. Select the text below and copy it.");
+        }
       });
 
       renderProducts();
