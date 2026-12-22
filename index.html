@@ -119,6 +119,31 @@
       .x-sent textarea[hidden] { display: none; }
       .x-sent__hint { margin: 0; font: var(--type-small); color: var(--text-secondary); }
       .x-form[hidden], .x-drawer__foot[hidden], .x-empty[hidden], .section[hidden] { display: none; }
+
+      /* Colour swatches */
+      .x-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+      .x-swatch { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 12px 0 8px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-pill); font: var(--type-small); color: var(--text-primary); cursor: pointer; transition: border-color var(--dur-quick) ease; }
+      .x-swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+      .x-swatch__dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--stroke-primary); }
+      .x-swatch input:checked + .x-swatch__dot { box-shadow: 0 0 0 2px var(--fill-primary-on), 0 0 0 4px var(--text-primary); }
+      .x-swatch:has(input:checked) { border-color: var(--text-primary); }
+      .x-swatch:has(input:focus-visible) { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+      /* Graphic tee photo inside a frame of the chosen colour */
+      .x-product__media--frame { padding: 12px; border: 1px solid var(--stroke-secondary); background: var(--x-tee, var(--fill-tertiary)); transition: background var(--dur-quick) ease; }
+      .x-product__media--frame img { object-fit: contain; border-radius: var(--r-s); }
+
+      /* Custom tee preview */
+      .x-preview { display: grid; gap: 10px; }
+      .x-preview__stage { display: grid; place-items: center; aspect-ratio: 1 / 1; padding: 16px; border-radius: var(--r-m); background: var(--fill-tertiary); }
+      .x-preview__stage svg { width: 100%; height: 100%; max-height: 520px; }
+      .x-preview__area { fill: none; stroke: #9A9A9A; stroke-width: 2; stroke-dasharray: 6 6; }
+      .x-preview__tools { display: grid; gap: 10px; padding: 0 6px 6px; }
+      .x-range { width: 100%; min-height: var(--tap); margin: 0; accent-color: var(--fill-primary); }
+      .x-preview .links .btn { min-height: var(--tap); }
+      .x-upload input[type="file"] { width: 100%; min-height: var(--tap); padding: 8px; border: 1px dashed var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--type-small); }
+      .x-notice { margin: 0; padding: 12px 14px; border: 1px solid var(--text-primary); border-radius: var(--r-m); background: var(--fill-tertiary); font: var(--type-body-strong); }
+      .x-notice[hidden], .x-preview [hidden] { display: none; }
     </style>
   </head>
   <body>
@@ -136,7 +161,10 @@
           <aside class="callout" aria-label="Promo">
             <p class="callout__head">Promo</p>
             <p class="callout__lead"><strong>Plain tees: any 4 for GH₵350.</strong> Mix any colours and sizes.</p>
-            <a class="btn" href="#plain">Shop plain tees</a>
+            <div class="links">
+              <a class="btn" href="#plain">Shop plain tees</a>
+              <a class="btn" href="#custom">Create your own</a>
+            </div>
           </aside>
         </section>
 
@@ -148,15 +176,67 @@
           </div>
           <div class="x-filters" role="group" aria-label="Filter products">
             <button class="x-filter" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="x-filter" type="button" data-filter="custom" aria-pressed="false">Create your own</button>
             <button class="x-filter" type="button" data-filter="graphic" aria-pressed="false">Graphic Tees</button>
             <button class="x-filter" type="button" data-filter="plain" aria-pressed="false">Plain Tees</button>
+          </div>
+        </section>
+
+        <section class="section" id="custom" data-nav="Create your own" data-group="custom">
+          <div class="head">
+            <h2>Create your own</h2>
+            <p class="head__sub">Custom design tee, GH₵170 each. Upload your design, pick a colour, size and print spot, and see it on the tee. Not part of the plain-tee promo.</p>
+          </div>
+          <div class="x-products x-products--single">
+            <article class="x-product x-product--wide" id="custom-design-tee">
+              <div class="x-preview">
+                <div class="x-preview__stage">
+                  <svg id="cSvg" viewBox="0 0 400 440" role="img" aria-label="Preview of your custom tee">
+                    <path id="cTee" fill="#FFFFFF" stroke="#C9C9C9" stroke-width="2" stroke-linejoin="round" />
+                    <path id="cRib" fill="none" stroke="#C9C9C9" stroke-width="2" />
+                    <rect id="cArea" class="x-preview__area" rx="8" />
+                    <image id="cImg" preserveAspectRatio="xMidYMid meet" hidden />
+                  </svg>
+                </div>
+                <div class="x-preview__tools">
+                  <p class="x-product__meta" id="cView">Front view · Upload a design to see it on the tee</p>
+                  <div class="x-field">
+                    <label for="cSize">Design size: small to large</label>
+                    <input class="x-range" type="range" id="cSize" min="60" max="190" step="2" value="120" />
+                  </div>
+                  <div class="links">
+                    <button class="btn" type="button" id="cUp">Move up</button>
+                    <button class="btn" type="button" id="cDown">Move down</button>
+                    <button class="btn" type="button" id="cDownload" hidden>Download my preview</button>
+                  </div>
+                </div>
+              </div>
+              <div class="x-product__body">
+                <div class="x-product__head"><h3>Custom design tee</h3><p class="x-product__price">GH₵170</p></div>
+                <p class="x-product__desc">Your image stays on your phone. Nothing is uploaded; you send it to us in the WhatsApp chat.</p>
+                <div class="x-field x-upload">
+                  <label for="cFile">Your design image (required)</label>
+                  <input type="file" id="cFile" accept="image/*" />
+                </div>
+                <div id="cColours"></div>
+                <div id="cSizes"></div>
+                <div id="cSpot"></div>
+                <div class="x-field">
+                  <label for="cNote">Tell us about your design (optional)</label>
+                  <textarea id="cNote" rows="2"></textarea>
+                </div>
+                <p class="x-error" id="cError" role="alert"></p>
+                <div class="x-row" id="cAddRow"></div>
+                <p class="x-ok" id="cOk" aria-live="polite"></p>
+              </div>
+            </article>
           </div>
         </section>
 
         <section class="section" id="graphic" data-nav="Graphic Tees" data-group="graphic">
           <div class="head">
             <h2>Graphic Tees</h2>
-            <p class="head__sub">GH₵150 each. Every photo shows the front and back. Not part of the plain-tee promo.</p>
+            <p class="head__sub">GH₵150 each in all eight colours. Every photo shows the front and back. Not part of the plain-tee promo.</p>
           </div>
           <div class="x-products">
             <article class="x-product" id="tomjerry-trust-black" data-id="tomjerry-trust-black"><div class="x-product__media"><img src="tee-tomjerry-trust-black.jpg" alt="Tom &amp; Jerry “Trust No One” tee in black, front and back" /></div></article>
@@ -248,7 +328,7 @@
         </div>
         <div class="breakdown" id="cartTotals" hidden>
           <dl id="cartTotalsList"></dl>
-          <p class="fineprint">Plain tees: any 4 for GH₵350. Graphic tees are not part of the promo. Delivery cost confirmed on WhatsApp.</p>
+          <p class="fineprint">Plain tees: any 4 for GH₵350. Graphic and custom tees are not part of the promo. Delivery cost confirmed on WhatsApp.</p>
         </div>
         <div class="x-form" id="checkout" hidden>
           <h3>Your details</h3>
@@ -280,6 +360,7 @@
       <div class="x-drawer__foot" id="cartFoot" hidden>
         <p class="x-error" id="formError" role="alert"></p>
         <a class="x-primary x-wa" id="orderBtn" href="https://api.whatsapp.com/send?phone=233244879370" target="_blank" rel="noopener">Order on WhatsApp</a>
+        <p class="x-notice" id="customNotice" hidden>Next: send your design image in the WhatsApp chat.</p>
         <p class="fineprint">Opens WhatsApp to +233 24 487 9370 with your order typed out. No payment on this page.</p>
         <div class="x-sent" id="orderSent" hidden>
           <p class="x-sent__head">If WhatsApp didn't open:</p>
@@ -300,9 +381,18 @@
       /* Products. Photos sit in the page markup (each card's <img>); this list holds the details.
          promo: true counts toward "Plain tees: any 4 for GH₵350". */
       var SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
-      function graphic(id, name, colour) {
-        return { id: id, name: name, colour: colour, price: 150, sizes: SIZES, promo: false,
-          blurb: "Graphic print on the front and back." };
+      /* Stock colours, shared by graphic tees and the custom design tee. */
+      var TEE_COLOURS = [
+        { name: "White", hex: "#FFFFFF" }, { name: "Black", hex: "#111111" },
+        { name: "Pink", hex: "#F4A6C0" }, { name: "Light Pink", hex: "#F9D5E0" },
+        { name: "Navy", hex: "#1F2A44" }, { name: "Brown", hex: "#6B4A32" },
+        { name: "Maroon", hex: "#6E1F2B" }, { name: "Green", hex: "#2F6B3F" }
+      ];
+      function hexOf(name) { var c = TEE_COLOURS.find(function (x) { return x.name === name; }); return c ? c.hex : "#FFFFFF"; }
+      /* sample: the colour shown in the photo. Every graphic tee comes in all stock colours. */
+      function graphic(id, name, sample) {
+        return { id: id, name: name, sample: sample, swatch: true, colours: TEE_COLOURS.map(function (c) { return c.name; }),
+          price: 150, sizes: SIZES, promo: false, blurb: "Graphic print on the front and back." };
       }
       var PRODUCTS = [
         graphic("tomjerry-trust-black", "Tom & Jerry “Trust No One” Tee", "Black"),
@@ -324,7 +414,8 @@
           sizes: SIZES,
           blurb: "Thick, heavy cotton plain tee. Built to last.",
           promo: true
-        }
+        },
+        { id: "custom-design-tee", name: "Custom design tee", custom: true, price: 170, sizes: SIZES, promo: false }
       ];
       var SHOP_NUMBER = "233244879370";
       var PROMO_SET = 4, PROMO_OFF = 50;
@@ -359,6 +450,21 @@
         return fs;
       }
 
+      function swatchGroup(name, onPick) {
+        var fs = el("fieldset", "x-sizes");
+        var lg = el("legend", "x-label", "Colour (required)");
+        fs.append(lg);
+        var row = el("div", "x-swatches");
+        TEE_COLOURS.forEach(function (c) {
+          var l = el("label", "x-swatch"); var r = el("input"); r.type = "radio"; r.name = name; r.value = c.name;
+          var dot = el("span", "x-swatch__dot"); dot.style.background = c.hex;
+          l.append(r, dot, el("span", null, c.name)); row.append(l);
+        });
+        fs.append(row);
+        fs.addEventListener("change", function (e) { lg.textContent = "Colour: " + e.target.value; onPick(e.target.value); });
+        return fs;
+      }
+
       function renderProducts() {
         document.querySelectorAll(".x-product[data-id]").forEach(function (card) {
           var p = product(card.dataset.id);
@@ -366,11 +472,18 @@
           var body = el("div", "x-product__body");
           var head = el("div", "x-product__head");
           head.append(el("h3", null, p.name), el("p", "x-product__price", cedi(p.price)));
-          var meta = p.colours ? p.colours.length + " colours · Plain tees: any 4 for GH₵350" : "Colour: " + p.colour;
+          var meta = p.swatch ? p.colours.length + " colours · Not part of the promo" : p.colours.length + " colours · Plain tees: any 4 for GH₵350";
           body.append(head, el("p", "x-product__meta", meta), el("p", "x-product__desc", p.blurb));
 
           var colourName = "colour-" + p.id;
-          if (p.colours) {
+          var colourErr = null;
+          if (p.swatch) {
+            var media = card.querySelector(".x-product__media");
+            media.classList.add("x-product__media--frame");
+            colourErr = el("p", "x-error"); colourErr.setAttribute("role", "alert");
+            body.append(swatchGroup(colourName, function (c) { media.style.setProperty("--x-tee", hexOf(c)); colourErr.textContent = ""; }),
+              el("p", "x-product__desc", "Photo shows sample colour. Your tee comes in the colour you pick."), colourErr);
+          } else if (p.colours) {
             var cfs = radioGroup("Colour: " + p.colours[0], colourName, p.colours, p.colours[0]);
             var clg = cfs.querySelector("legend");
             cfs.addEventListener("change", function (e) {
@@ -392,9 +505,11 @@
           qrow.append(add);
           var ok = el("p", "x-ok"); ok.setAttribute("aria-live", "polite");
           add.addEventListener("click", function () {
+            var pickedColour = card.querySelector('input[name="' + colourName + '"]:checked');
             var picked = card.querySelector('input[name="size-' + p.id + '"]:checked');
+            if (colourErr && !pickedColour) { colourErr.textContent = "Please pick a colour first."; return; }
             if (!picked) { err.textContent = "Please pick a size first."; return; }
-            var colour = p.colours ? card.querySelector('input[name="' + colourName + '"]:checked').value : p.colour;
+            var colour = pickedColour.value;
             addToCart(p.id, colour, picked.value, qty);
             ok.textContent = "Added " + qty + " × " + p.name + " (" + colour + ", " + picked.value + ") to cart.";
           });
@@ -403,10 +518,16 @@
         });
       }
 
-      function addToCart(id, colour, size, qty) {
-        var key = id + "|" + colour + "|" + size;
+      function lineName(l) {
+        return l.spot ? "Custom design tee – " + l.colour + ", " + l.size + ", " + l.spot : product(l.id).name;
+      }
+
+      /* extra: {spot, note} for a custom design tee; each one is its own line. */
+      function addToCart(id, colour, size, qty, extra) {
+        var key = id + "|" + colour + "|" + size + (extra ? "|" + extra.spot + "|" + extra.note : "");
         var line = cart.find(function (l) { return l.key === key; });
-        if (line) line.qty = Math.min(99, line.qty + qty); else cart.push({ key: key, id: id, colour: colour, size: size, qty: qty });
+        if (line) line.qty = Math.min(99, line.qty + qty);
+        else cart.push({ key: key, id: id, colour: colour, size: size, qty: qty, spot: extra ? extra.spot : null, note: extra ? extra.note : "" });
         renderCart();
         var fab = document.getElementById("cartFab");
         fab.classList.remove("is-bump"); void fab.offsetWidth; fab.classList.add("is-bump");
@@ -439,10 +560,13 @@
           var p = product(l.id);
           var li = el("li", "x-line");
           var info = el("div");
-          info.append(el("p", "x-line__name", p.name), el("p", "x-line__meta", l.colour + " · Size " + l.size + " · " + cedi(p.price) + " each"));
+          var lineMeta = l.spot
+            ? cedi(p.price) + " each · Send your design image in WhatsApp" + (l.note ? " · Note: " + l.note : "")
+            : l.colour + " · Size " + l.size + " · " + cedi(p.price) + " each";
+          info.append(el("p", "x-line__name", lineName(l)), el("p", "x-line__meta", lineMeta));
           var price = el("p", "x-line__price", cedi(p.price * l.qty));
           var row = el("div", "x-row");
-          var what = p.name + ", " + l.colour + ", size " + l.size;
+          var what = l.spot ? lineName(l) : p.name + ", " + l.colour + ", size " + l.size;
           row.append(stepper(function () { return l.qty; }, function (v) { if (v < 1) return; l.qty = Math.min(99, v); renderCart(); }, "quantity of " + what));
           var rm = el("button", "x-remove", "Remove"); rm.type = "button";
           rm.setAttribute("aria-label", "Remove " + what);
@@ -457,6 +581,7 @@
         document.getElementById("cartTotals").hidden = empty;
         document.getElementById("checkout").hidden = empty;
         document.getElementById("cartFoot").hidden = empty;
+        document.getElementById("customNotice").hidden = !cart.some(function (l) { return l.spot; });
 
         var dl = document.getElementById("cartTotalsList");
         dl.innerHTML = "";
@@ -473,7 +598,16 @@
       function buildMessage(d) {
         var t = totals();
         var lines = ["Hello ƐMU YƐ STUDIOS, I want to order:"];
-        cart.forEach(function (l) { var p = product(l.id); lines.push("• " + l.qty + " x " + p.name + " (" + l.colour + ", " + l.size + ") - " + cedi(p.price * l.qty)); });
+        cart.forEach(function (l) {
+          var p = product(l.id);
+          if (l.spot) {
+            lines.push("• " + l.qty + " x " + lineName(l) + " - " + cedi(p.price * l.qty));
+            if (l.note) lines.push("   Design note: " + l.note);
+            lines.push("   I will send my design image in this chat.");
+          } else {
+            lines.push("• " + l.qty + " x " + p.name + " (" + l.colour + ", " + l.size + ") - " + cedi(p.price * l.qty));
+          }
+        });
         lines.push("", "Subtotal: " + cedi(t.subtotal), "Promo discount (plain tees: any 4 for GH₵350): -" + cedi(t.discount), "Total: " + cedi(t.total), "",
           "Name: " + d.name, "Phone: " + d.phone, "Location: " + d.loc, "Payment: " + d.pay, "Note: " + (d.note || "None"));
         return lines.join("\n");
@@ -570,6 +704,116 @@
           showOrderText("Couldn't copy automatically. Select the text below and copy it.");
         }
       });
+
+      /* Create your own: everything stays in the browser. The image is read with FileReader
+         and only drawn into the preview; nothing is uploaded or stored. */
+      (function customTee() {
+        var NECK = { Front: 100, Back: 66 }; /* the front neckline dips lower than the back */
+        var RIB = { Front: "M140 43 Q200 118 260 43", Back: "M140 43 Q200 80 260 43" };
+        function teePath(spot) {
+          return "M150 40 L95 58 L25 120 L72 178 L110 150 L110 420 L290 420 L290 150 L328 178 L375 120 L305 58 L250 40 Q200 " +
+            NECK[spot] + " 150 40 Z";
+        }
+        var s = { colour: null, spot: "Front", size: 120, top: 105, img: null, url: "", qty: 1 };
+        var $ = function (id) { return document.getElementById(id); };
+        var tee = $("cTee"), rib = $("cRib"), area = $("cArea"), image = $("cImg"), view = $("cView");
+        var err = $("cError"), ok = $("cOk"), dl = $("cDownload");
+
+        function clampTop() { s.top = Math.max(70, Math.min(410 - s.size, s.top)); }
+        function draw() {
+          clampTop();
+          tee.setAttribute("d", teePath(s.spot));
+          rib.setAttribute("d", RIB[s.spot]);
+          tee.setAttribute("fill", s.colour ? hexOf(s.colour) : "#FFFFFF");
+          var x = 200 - s.size / 2;
+          [area, image].forEach(function (n) {
+            n.setAttribute("x", x); n.setAttribute("y", s.top);
+            n.setAttribute("width", s.size); n.setAttribute("height", s.size);
+          });
+          area.style.display = s.url ? "none" : "";
+          image.style.display = s.url ? "" : "none";
+          view.textContent = s.spot + " view" + (s.colour ? " · " + s.colour : "") + (s.url ? "" : " · Upload a design to see it on the tee");
+          $("cSvg").setAttribute("aria-label", "Preview: " + (s.colour || "White") + " tee, design on the " + s.spot.toLowerCase());
+        }
+
+        $("cColours").append(swatchGroup("colour-custom", function (c) { s.colour = c; err.textContent = ""; draw(); }));
+        var sizes = radioGroup("Size (required)", "size-custom", SIZES, null);
+        sizes.addEventListener("change", function () { err.textContent = ""; });
+        $("cSizes").append(sizes);
+        var spot = radioGroup("Print spot", "spot-custom", ["Front", "Back"], "Front");
+        spot.addEventListener("change", function (e) { s.spot = e.target.value; draw(); });
+        $("cSpot").append(spot);
+
+        $("cSize").addEventListener("input", function (e) { s.size = Number(e.target.value); draw(); });
+        $("cUp").addEventListener("click", function () { s.top -= 12; draw(); });
+        $("cDown").addEventListener("click", function () { s.top += 12; draw(); });
+
+        $("cFile").addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!/^image\//.test(file.type)) { err.textContent = "That file isn't an image. Pick a photo or picture file."; return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            var url = String(reader.result);
+            var probe = new Image();
+            probe.onload = function () {
+              s.url = url; s.img = probe;
+              image.setAttribute("href", url);
+              image.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", url);
+              image.removeAttribute("hidden");
+              err.textContent = "";
+              dl.hidden = !window.Path2D;
+              draw();
+            };
+            probe.onerror = function () { err.textContent = "Couldn't open that image. Try a JPG or PNG."; };
+            probe.src = url;
+          };
+          reader.onerror = function () { err.textContent = "Couldn't read that file. Try another image."; };
+          reader.readAsDataURL(file);
+        });
+
+        dl.addEventListener("click", function () {
+          try {
+            var W = 400, H = 470, k = 2;
+            var cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
+            var ctx = cv.getContext("2d"); ctx.scale(k, k);
+            ctx.fillStyle = "#F2F2F2"; ctx.fillRect(0, 0, W, H);
+            ctx.lineJoin = "round"; ctx.lineWidth = 2; ctx.strokeStyle = "#C9C9C9";
+            var body = new Path2D(teePath(s.spot));
+            ctx.fillStyle = s.colour ? hexOf(s.colour) : "#FFFFFF"; ctx.fill(body); ctx.stroke(body);
+            ctx.stroke(new Path2D(RIB[s.spot]));
+            if (s.img) {
+              var nw = s.img.naturalWidth, nh = s.img.naturalHeight, r = Math.min(s.size / nw, s.size / nh);
+              var dw = nw * r, dh = nh * r;
+              ctx.drawImage(s.img, 200 - dw / 2, s.top + (s.size - dh) / 2, dw, dh);
+            }
+            ctx.fillStyle = "#555555"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("ƐMU YƐ STUDIOS · Custom design tee – " + (s.colour || "White") + ", " + s.spot, 200, 452);
+            var a = document.createElement("a");
+            a.href = cv.toDataURL("image/png");
+            a.download = "emuye-custom-tee-preview.png";
+            document.body.append(a); a.click(); a.remove();
+          } catch (x) { dl.hidden = true; }
+        });
+
+        var addRow = $("cAddRow");
+        addRow.append(stepper(function () { return s.qty; }, function (v) { s.qty = Math.max(1, Math.min(50, v)); }, "quantity"));
+        var add = el("button", "x-primary", "Add to cart"); add.type = "button";
+        addRow.append(add);
+        add.addEventListener("click", function () {
+          ok.textContent = "";
+          var size = document.querySelector('input[name="size-custom"]:checked');
+          if (!s.url) { err.textContent = "Please upload your design image first."; return; }
+          if (!s.colour) { err.textContent = "Please pick a colour first."; return; }
+          if (!size) { err.textContent = "Please pick a size first."; return; }
+          err.textContent = "";
+          var note = $("cNote").value.trim();
+          addToCart("custom-design-tee", s.colour, size.value, s.qty, { spot: s.spot, note: note });
+          ok.textContent = "Added " + s.qty + " × Custom design tee – " + s.colour + ", " + size.value + ", " + s.spot + " to cart.";
+        });
+
+        draw();
+      })();
 
       renderProducts();
       renderCart();
